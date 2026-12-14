@@ -1,0 +1,23 @@
+/* dataflow-kit: diagram-extras.css
+   stack-diagram のドラフトに足す共通CSS。ハイライト／変更バッジ／ゴースト（削除）／変更メモ。
+   使い方: ドラフトの </style> の直前にこの中身を貼る（template-draft.html には投入済み）。
+   色の約束: ハイライトは図の既定アクセント（青）と別の色（オレンジ oklch 62% 0.19 32）を使う。
+   ハイライトと変更メモは「その回の変更分だけ」に付け、次の更新で外す。 */
+/* === dataflow-kit extras: highlight / ghost / change-note (see diagram-extras.css) === */
+.node.hl .tile { border:2.5px solid oklch(62% 0.19 32); background:oklch(96% 0.03 32); box-shadow:0 0 0 5px oklch(62% 0.19 32 / .30); }
+[data-theme="dark"] .node.hl .tile { background:oklch(30% 0.06 32); }
+.node.hl .name span { color:oklch(55% 0.19 32); font-weight:700; }
+.node .chg { position:absolute; top:-12px; right:-20px; background:oklch(62% 0.19 32); color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; letter-spacing:.05em; z-index:6; }
+path.hl { stroke:oklch(62% 0.19 32); stroke-width:2.8; }
+text.hl { fill:oklch(55% 0.19 32); font-weight:700; }
+.node.ghost .tile { border:2.5px dashed oklch(68% 0.02 260); background:transparent; box-shadow:none; }
+.node.ghost .tile img { filter:grayscale(1); opacity:.4; }
+.node.ghost .name span { color:oklch(60% 0.02 260); }
+.node.ghost .role span { color:oklch(66% 0.02 260); }
+path.ghost { stroke:oklch(76% 0.02 260); }
+text.ghost { fill:oklch(62% 0.02 260); }
+.chgnote { position:absolute; border:2.5px solid oklch(62% 0.19 32); border-radius:12px; background:oklch(97% 0.02 32); padding:12px 16px; z-index:5; }
+[data-theme="dark"] .chgnote { background:oklch(28% 0.05 32); }
+.chgnote h4 { font-size:14.5px; color:oklch(55% 0.19 32); margin-bottom:5px; font-weight:700; }
+.chgnote p { font-size:12.8px; line-height:1.6; }
+.chgnote .from { text-decoration: line-through; text-decoration-color: oklch(62% 0.19 32); text-decoration-thickness: 2px; }

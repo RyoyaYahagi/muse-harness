@@ -1,0 +1,46 @@
+# Document-format conversion: path-fragment exclusion list (example).
+#
+# Format:
+# - One fragment per line. Blank lines and lines starting with # are
+#   ignored.
+# - A target path containing any fragment is excluded from the
+#   format check / apply step (for example, adding YAML frontmatter
+#   to Markdown documents).
+# - Fragments are substrings, not globs: a trailing "/" matches a
+#   whole directory tree, and a bare suffix fragment matches every
+#   path ending with it. Choose the narrowest fragment that covers
+#   the intended files, because an over-broad fragment silently
+#   removes documents from the format's coverage.
+#
+# Why files get excluded (add an entry only under one of these
+# categories, with a short comment stating which one applies):
+#
+# 1. Inputs fed verbatim to another process. If a file's bytes are
+#    passed as-is into a later step (a prompt, a template, a grading
+#    excerpt), added frontmatter would leak into that step's input
+#    and change its behaviour.
+# 2. Measurement artifacts. If the file itself is the measured datum
+#    (raw experiment output, a frozen snapshot, a verbatim log), any
+#    edit -- including frontmatter -- changes the record being kept.
+# 3. Vendored third-party trees. Their files carry their own metadata
+#    conventions, and local edits break diffs against upstream.
+# 4. Generated files. If a build step regenerates the file, added
+#    frontmatter is wiped on the next run and only adds noise.
+#
+# Generic conventions (for example: README / index / log files, names
+# containing "prompt", dependency trees such as .venv) belong in the
+# converter's own defaults, not in this per-project list. This list is
+# only for individual files and trees that the generic rules miss.
+#
+# --- Sample entries (fictional; replace with your own) ---
+
+# Category 1: a template instantiated verbatim for each run.
+/example-project/templates/run-brief-template.md
+# Category 2: raw measurement output of an experiment.
+/example-project/experiment/raw-output/
+# Category 2: a frozen snapshot kept for later comparison.
+/example-project/snapshots/baseline-v1.md
+# Category 3: a vendored third-party tree.
+/example-project/vendor/some-library/
+# Category 4: regenerated on every build.
+-generated-index.md

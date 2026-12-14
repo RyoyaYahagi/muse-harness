@@ -1,0 +1,1282 @@
+# muse-harness の機械可読な索引。収集器（env_vault_sync.py）が
+# 収集のたびに実ツリーから生成する。手で編集しない。
+# 読み方・取り入れ方は GUIDE.md、全体像と設計思想は README.md、
+# 実際に使う運用ルールは AGENTS.md を見る。
+schema: 1
+entrypoints:
+  guide: GUIDE.md
+  overview: README.md
+  operating_rules: AGENTS.md
+  index: index.yaml
+catalog_files_total: 141
+freshness:
+  lifecycle: active
+  verified_against:
+    python: "3.12"
+    jev_model: "jev-1.13.0"
+    mathjax_full: "3.2.1"
+  revisit_when: "依存（Python / 判定モデル / MathJax）の版が verified_against から大きくずれたとき、または基盤の標準機能が同じ役割を担うようになったとき"
+  note: "日付は意図的に載せていない。lifecycle が active 以外の部品は現行設計として扱わず、verified_against と手元の依存バージョンの乖離で陳腐化を判定する"
+catalog:
+  - path: ".gitignore"
+    kind: file
+    component: overview
+    role: "版管理から外す生成物の指定"
+    visibility: public
+    third_party: false
+  - path: "AGENTS.md"
+    kind: document
+    component: operating-rules
+    role: "実際に使う運用ルールの一般化版"
+    visibility: public
+    third_party: false
+  - path: "GUIDE.md"
+    kind: document
+    component: guide
+    role: "読み方・取り入れ方の案内"
+    visibility: public
+    third_party: false
+  - path: "LICENSE"
+    kind: file
+    component: overview
+    role: "自作部分の MIT と第三者分の除外明記"
+    visibility: public
+    third_party: false
+  - path: "README.md"
+    kind: document
+    component: overview
+    role: "全体像と設計思想（OVERVIEW 相当）"
+    visibility: public
+    third_party: false
+  - path: "index.yaml"
+    kind: config
+    component: collector
+    role: "この索引（収集器が実ツリーから生成）"
+    visibility: public
+    third_party: false
+  - path: "workspace/custom-skills/ai-slop-ui/"
+    kind: skill
+    component: skills
+    role: "AI Slop UI（UIを作る時のルール）"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/artifact-screening/"
+    kind: skill
+    component: skills
+    role: "Artifact Screening（個人公開のモデル・コードの安全性チェック）"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/cloudflare-cf/"
+    kind: skill
+    component: skills
+    role: "Cloudflare cf CLI"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/dataflow-diagram/"
+    kind: skill
+    component: skills
+    role: "Dataflow Diagram（データフロー図の自動更新）"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/delegation-dispatch/"
+    kind: skill
+    component: skills
+    role: "委譲タスクを送るときのチェックリスト"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/exact_surface_route_verification/"
+    kind: skill
+    component: skills
+    role: "Verify the exact surface and current route"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/explain-before-shorten/"
+    kind: skill
+    component: skills
+    role: "Explain Before Shorten"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/frontier-prompt-builder/"
+    kind: skill
+    component: skills
+    role: "Frontier Prompt Builder (v3)"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/generative-ui/"
+    kind: skill
+    component: skills
+    role: "Generative UI（回答へのUI埋め込み）"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/hallucination-guard/"
+    kind: skill
+    component: skills
+    role: "Hallucination Guard"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/image_flyer_price_reading/"
+    kind: skill
+    component: skills
+    role: "Reading Image Flyers for Prices"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/learn/"
+    kind: skill
+    component: skills
+    role: "Learn（セッションの教訓を永続化する）"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/ledger-recording/"
+    kind: skill
+    component: skills
+    role: "台帳記録"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/primary_source_web_research/"
+    kind: skill
+    component: skills
+    role: "Primary-Source Web Research（一次情報リサーチ）"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/slide-language-pass/"
+    kind: skill
+    component: skills
+    role: "Slide Language Pass（スライド用言語工程）"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/slide-production/"
+    kind: skill
+    component: skills
+    role: "Slide Production（スライド作成の入口）"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/subject-first-design/"
+    kind: skill
+    component: skills
+    role: "題材駆動デザイン（Subject-First Design）"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/custom-skills/tool-shelf-auto-register/"
+    kind: skill
+    component: skills
+    role: "Tool Shelf Auto-Register"
+    visibility: public
+    third_party: false
+    files: 1
+  - path: "workspace/public-docs/agent-usage-collect.md"
+    kind: document
+    component: public-docs
+    role: "エージェント使用実績の集計と方針照合"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/ai-human-judgment.md"
+    kind: document
+    component: public-docs
+    role: "AIに任せる判断と人間がすべき判断"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/brief-craft.md"
+    kind: document
+    component: public-docs
+    role: "委譲ブリーフの詳細作法"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/change-measurement.md"
+    kind: document
+    component: public-docs
+    role: "変更の効果測定の様式"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/chat-title-status.md"
+    kind: document
+    component: public-docs
+    role: "チャットタイトルへの状態絵文字"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/citation-semantic-check.md"
+    kind: document
+    component: public-docs
+    role: "出典の意味照合を判定モデルに委ねる方式"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/concretization-checklist.md"
+    kind: document
+    component: public-docs
+    role: "具体化チェックシート"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/consultation-foundation.md"
+    kind: document
+    component: public-docs
+    role: "相談基盤の構成"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/daily-metrics-collect.md"
+    kind: document
+    component: public-docs
+    role: "日次メトリクスの層別集計"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/decision-records.md"
+    kind: document
+    component: public-docs
+    role: "決定レコードの様式"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/design-rationale-and-failures.md"
+    kind: document
+    component: public-docs
+    role: "設計理由と失敗談"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/environment-optimization.md"
+    kind: document
+    component: public-docs
+    role: "環境の最適化と維持の仕組み"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/external-skills.md"
+    kind: document
+    component: public-docs
+    role: "外部スキル（名前と配布元リンクのみ）"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/fastpath-delivery.md"
+    kind: document
+    component: public-docs
+    role: "委譲タスクの完了回収（Fast Path）"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/judge-model-client.md"
+    kind: document
+    component: public-docs
+    role: "判定モデル API への薄いクライアント"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/knowledge-circulation.md"
+    kind: document
+    component: public-docs
+    role: "記録・知識循環と棚卸しの作法"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/maintenance-job-patterns.md"
+    kind: document
+    component: public-docs
+    role: "定例監査ジョブの様式"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/memory-layering.md"
+    kind: document
+    component: public-docs
+    role: "記憶の3層化（常時層／詳細層／保管層）"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/objective-function-card.md"
+    kind: document
+    component: public-docs
+    role: "判断の正本カードの持ち方"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/open-loops.md"
+    kind: document
+    component: public-docs
+    role: "未解決マーカーの集約と一覧化"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/optimization-practice.md"
+    kind: document
+    component: public-docs
+    role: "実施した最適化の記録"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/optimization-roadmap.md"
+    kind: document
+    component: public-docs
+    role: "環境最適化の改善案と実施状態"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/reference-watch.md"
+    kind: document
+    component: public-docs
+    role: "参照観測による棚卸し候補の抽出"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/reminder-style.md"
+    kind: document
+    component: public-docs
+    role: "利用者向けリマインドの様式"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/run-guardrails.md"
+    kind: document
+    component: public-docs
+    role: "委譲 run の停止弁と検証ゲート"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/script-registry.md"
+    kind: document
+    component: public-docs
+    role: "スクリプト台帳の設計と様式"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/scripts-health.md"
+    kind: document
+    component: public-docs
+    role: "台帳駆動の健全性チェックの設計"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/slide-quality-standard.md"
+    kind: document
+    component: public-docs
+    role: "スライド品質基準の作り方と運用"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/stubs/oracle.md"
+    kind: document
+    component: public-docs
+    role: "判断の正本カード（スタブ）"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/stubs/oracle.sample.md"
+    kind: document
+    component: public-docs
+    role: "判断の正本カード（架空のサンプル）"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/stubs/proactive-preferences.md"
+    kind: document
+    component: public-docs
+    role: "先回り通知の選好ファイル（スタブ）"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/stubs/proactive-preferences.sample.md"
+    kind: document
+    component: public-docs
+    role: "先回り通知の選好ファイル（架空のサンプル）"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/stubs/tools.md"
+    kind: document
+    component: public-docs
+    role: "ローカル環境ノート（スタブ）"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/stubs/tools.sample.md"
+    kind: document
+    component: public-docs
+    role: "ローカル環境ノート（架空のサンプル）"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/token-usage-monitoring.md"
+    kind: document
+    component: public-docs
+    role: "トークン使用量の物差しと監視"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/ui-reference-techniques.md"
+    kind: document
+    component: public-docs
+    role: "回答用UIの選定の作法"
+    visibility: public
+    third_party: false
+  - path: "workspace/public-docs/ui-render.md"
+    kind: document
+    component: public-docs
+    role: "回答用 UI の決定的な選定と描画"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/ai_slop_ui_check.py"
+    kind: tool
+    component: tools
+    role: "AI Slop UI チェック（決定論、warn段）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/artifact_screen.py"
+    kind: tool
+    component: tools
+    role: "個人公開のモデル／コードの安全性チェック（機械部分）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/backup_coverage_check.py"
+    kind: tool
+    component: tools
+    role: "Coverage check for allowlist-based file collection."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/BRIEF-PROCEDURES.md"
+    kind: document
+    component: delegation-client
+    role: "伝言ゲーム対策 手順書（窓口側）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/WORKER-VERIFY-RULES.md"
+    kind: document
+    component: delegation-client
+    role: "ワーカー向け GitHub 検証ルール"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/bridges.py"
+    kind: tool
+    component: delegation-client
+    role: "Delegation client CLI (published copy)."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/checkpoint_watch.py"
+    kind: tool
+    component: delegation-client
+    role: "checkpoint_watch.py - 長い便の途中関所（中間報告）の台帳"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/ci_terminal_ack.py"
+    kind: tool
+    component: delegation-client
+    role: "ack ledger for the CI terminal watcher."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/ci_wait.py"
+    kind: tool
+    component: delegation-client
+    role: "GitHub Checks の完了を機械的に待つ"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/dispatch_journal.py"
+    kind: tool
+    component: delegation-client
+    role: "Write-ahead journal for T3 thread creation."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/expire_stale_leases.py"
+    kind: tool
+    component: delegation-client
+    role: "止まった Fast Path の waiting lease を expired にする"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/fastpath_stats.py"
+    kind: tool
+    component: delegation-client
+    role: "T3 Fast Path (案A 第1層) の配送集計と異常検出"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/handoff_stage.py"
+    kind: tool
+    component: delegation-client
+    role: "Stage data files on Host for T3 agents, with manifest + TTL cleanup."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/retry_dispatch.py"
+    kind: tool
+    component: delegation-client
+    role: "T3派遣の再派遣ラッパー（Default-Deny ゲート付き）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/stage_ledger.py"
+    kind: tool
+    component: delegation-client
+    role: "パイプラインの段（ステージ）台帳：T3 run と run の「間」の停滞を検知するための台帳"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/t3_closeout.py"
+    kind: tool
+    component: delegation-client
+    role: "意図的に T3 スレッドを畳むときの closeout 一括実行"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/t3check.py"
+    kind: tool
+    component: delegation-client
+    role: "T3 伝言ゲーム対策チェッカー（2000-01-01、本人の指摘で新設）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/verify_record.py"
+    kind: tool
+    component: delegation-client
+    role: "GitHub 検証結果の共有台帳"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/watch_ack.py"
+    kind: tool
+    component: delegation-client
+    role: "T3 監視の ack 台帳"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/watch_wait.py"
+    kind: tool
+    component: delegation-client
+    role: "T3 Fast Path waiter (案A 第1層, 2000-01-01)."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/check_ledger.py"
+    kind: tool
+    component: tools
+    role: "送信前チェック群の共通仕上げ：実行証跡の台帳記録と、限界の一文の併記"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/check_shared_rules_sync.py"
+    kind: tool
+    component: host-dependent-tools
+    role: "共有ルール6ブロックの機械照合（相談基盤 Stage 4）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/citation_check.py"
+    kind: tool
+    component: tools
+    role: "出典リンクの実在確認＋内容照合（決定論）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/citation_coverage_check.py"
+    kind: tool
+    component: tools
+    role: "文単位の出典カバレッジ検査"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/citation_link_check.py"
+    kind: tool
+    component: tools
+    role: "参照リンクの提示チェック（決定論）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/correction_check.py"
+    kind: tool
+    component: tools
+    role: "訂正テーブルの旧誤認語チェック（決定論・助言段）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/cron_breaker.py"
+    kind: tool
+    component: tools
+    role: "定時ジョブ前段のサーキットブレーカー共通ヘルパー"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/dataflow-kit/LICENSE-stack-diagram.txt"
+    kind: file
+    component: tools
+    role: "収録ファイル"
+    visibility: public
+    third_party: true
+  - path: "workspace/tools/dataflow-kit/README.md"
+    kind: document
+    component: tools
+    role: "データフロー図 汎用キット"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/dataflow-kit/build.py"
+    kind: tool
+    component: tools
+    role: "Inline fonts and icons into a diagram HTML (or TSX) file as data URIs."
+    visibility: public
+    third_party: true
+  - path: "workspace/tools/dataflow-kit/checklist.md"
+    kind: document
+    component: tools
+    role: "データフロー図の聞き取り・更新チェックリスト"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/dataflow-kit/diagram-extras.css"
+    kind: file
+    component: tools
+    role: "収録ファイル"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/dataflow-kit/render_png.py"
+    kind: tool
+    component: tools
+    role: "Render a diagram HTML to PNG with headless Chromium (Playwright)."
+    visibility: public
+    third_party: true
+  - path: "workspace/tools/dataflow-kit/template-draft.html"
+    kind: file
+    component: tools
+    role: "収録ファイル"
+    visibility: public
+    third_party: true
+  - path: "workspace/tools/dataflow_diff_check.py"
+    kind: tool
+    component: tools
+    role: "データフロー図の更新候補を差分から機械的に拾うチェック（決定論）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/env_vault_localize.py"
+    kind: tool
+    component: localize
+    role: "公開収録コピーへローカルの実値を埋め込む"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/env_vault_sync.py"
+    kind: tool
+    component: collector
+    role: "道具"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/fast_gate.json"
+    kind: config
+    component: tools
+    role: "設定・見本"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/fast_gate.py"
+    kind: tool
+    component: tools
+    role: "Fast Gate / Full Gate for the Python tools tree (stdlib only, offline)."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/fetch-fallback/fetch.py"
+    kind: tool
+    component: tools
+    role: "Fetch a public URL's text (read-only GET)."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/jev.py"
+    kind: tool
+    component: host-dependent-tools
+    role: "Thin client for the TypeSafe Jev decision model (System One API)."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/jev_cite.py"
+    kind: tool
+    component: host-dependent-tools
+    role: "Semantic citation double-check with Jev (manual tool, adopted 2000-01-01)."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/jev_t3.py"
+    kind: tool
+    component: host-dependent-tools
+    role: "Classify a T3 worker report's *meaning* with Jev (trial, 2000-01-01)."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/lang_mix_check.py"
+    kind: tool
+    component: tools
+    role: "意図しない外国語文字（文字体系）の混入チェック（決定論）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/local-values.example.json"
+    kind: config
+    component: tools
+    role: "設定・見本"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/mathjax/package-lock.json"
+    kind: config
+    component: tools
+    role: "設定・見本"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/mathjax/package.json"
+    kind: config
+    component: tools
+    role: "設定・見本"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/mathjax/tex2svg.js"
+    kind: file
+    component: tools
+    role: "収録ファイル"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/memory_size_report.py"
+    kind: tool
+    component: tools
+    role: "長期メモリ文書の見出し別サイズを決定論的に集計する"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/numeric_check.py"
+    kind: tool
+    component: tools
+    role: "数値・日付の出典チェック（決定論）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/okf-excludes.example.txt"
+    kind: file
+    component: tools
+    role: "収録ファイル"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/okf.py"
+    kind: tool
+    component: tools
+    role: "OKF (Open Knowledge Format) mechanical converter / checker."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/optimization_guard.py"
+    kind: tool
+    component: tools
+    role: "Optimization-state guard (deterministic, warn-only)."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/pbcopy_check.py"
+    kind: tool
+    component: tools
+    role: "Check that a request to paste terminal output ships in finished form."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/profiles/example-benchmark.json"
+    kind: config
+    component: tools
+    role: "設定・見本"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/propernoun_check.py"
+    kind: tool
+    component: tools
+    role: "固有名詞の出典チェック（決定論）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/reference-watch.example.md"
+    kind: document
+    component: tools
+    role: "参照観測台帳（様式例）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/reminder_schedule.py"
+    kind: tool
+    component: tools
+    role: "Overlap check and free-slot suggestion for user-facing scheduled jobs."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/secret_prescan.py"
+    kind: tool
+    component: tools
+    role: "機密チェックの前段機械スキャン（決定論・読み取り専用）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/settle_sweep.py"
+    kind: tool
+    component: tools
+    role: "完了したのに閉じられていない委譲スレッドの一掃"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/stopvalve_records_sample.jsonl"
+    kind: file
+    component: tools
+    role: "収録ファイル"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/summary_check.py"
+    kind: tool
+    component: tools
+    role: "英語構造サマリの「構造だけ」チェック（決定論）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_bridges_guard.py"
+    kind: test
+    component: tools
+    role: "bridges.py の consult プロジェクトガード（_guard_consult_project）のテスト"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_bridges_t3check.py"
+    kind: test
+    component: tools
+    role: "bridges.py への t3check 統合（2000-01-01、トークン削減プログラム提案3）のテスト"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_budget_inject.py"
+    kind: test
+    component: tools
+    role: "Tests for the --budget-profile / --budget-reason body injection."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_diff_check.py"
+    kind: test
+    component: tools
+    role: "テスト規律の差分チェック"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_effort_options.py"
+    kind: test
+    component: tools
+    role: "Tests for the <provider-a>Agent model rules in _effort_options."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_env_vault_localize.py"
+    kind: test
+    component: tools
+    role: "env_vault_localize の回帰テスト（合成値のみ）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_fast_gate.py"
+    kind: test
+    component: tools
+    role: "fast_gate.py の境界の契約テスト（unittest、標準ライブラリのみ）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_fastpath_fix.py"
+    kind: test
+    component: tools
+    role: "Fast Path 再発防止（2000-01-01）の unittest"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_fastpath_handoff.py"
+    kind: test
+    component: tools
+    role: "Fast Path 待ち受け起動漏れ防止（2000-01-01）のテスト"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_jev.py"
+    kind: test
+    component: tools
+    role: "jev.py の経路と接続耐性のテスト"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_jev_cite.py"
+    kind: test
+    component: tools
+    role: "jev_cite.py の接続耐性テスト"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/test_t3check.py"
+    kind: test
+    component: tools
+    role: "t3check.py brief の「本人の指示原文」ブロック検査のテスト"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/ttl-ledger.example.json"
+    kind: config
+    component: tools
+    role: "設定・見本"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/ux_composite.py"
+    kind: tool
+    component: tools
+    role: "変更前後のスクリーンショットを左右に並べた1枚の比較画像を作る"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/ux_diff_check.py"
+    kind: tool
+    component: tools
+    role: "Decide whether a change set should trigger a UI/UX review pass."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/version_compare_diff.py"
+    kind: tool
+    component: tools
+    role: "版比較の集合差分（汎用・プロファイル方式）"
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/voice_intent_check.py"
+    kind: tool
+    component: tools
+    role: "音声入力文の「意図の形」を文単位で機械判定する."
+    visibility: public
+    third_party: false
+  - path: "workspace/ui-catalog/catalog.md"
+    kind: catalog
+    component: ui-catalog
+    role: "UIコンポーネント候補カタログ（Generative UI 試行）"
+    visibility: public
+    third_party: false
+private_canon:
+  visibility: private
+  entries: 29
+  note: "公開収録に入れない本番正本は repo 外の私的登録簿で保持する。名前と所在はここに書かない"
+  unavailable_in_public: "私的側にだけある機能は公開収録では使えない。参照が残っている場合は、利用者側で代替を用意するか、その機能なしで使う。代替の有無は部品ごとに GUIDE.md の導入手順で確かめる"
+placeholders:
+  - name: "<tailnet-host>"
+    meaning: "接続先ホスト名"
+    fill_via: "local-values replacements"
+    required: true
+    occurrences: 11
+    files: 5
+  - name: "<container>"
+    meaning: "コンテナ名"
+    fill_via: "local-values replacements / env"
+    required: true
+    occurrences: 6
+    files: 4
+  - name: "<container-user>"
+    meaning: "コンテナ内ユーザー名"
+    fill_via: "local-values replacements"
+    required: true
+    occurrences: 5
+    files: 3
+  - name: "<host-root>"
+    meaning: "ホスト側の基底パス"
+    fill_via: "local-values replacements"
+    required: false
+    occurrences: 15
+    files: 9
+  - name: "<vault-name>"
+    meaning: "ノート保管庫の名前"
+    fill_via: "local-values replacements"
+    required: false
+    occurrences: 2
+    files: 2
+  - name: "<strong-model>"
+    meaning: "最上位モデルの役割段"
+    fill_via: "local-values files 別 replacements"
+    required: false
+    occurrences: 46
+    files: 13
+  - name: "<mid-model>"
+    meaning: "中位モデルの役割段"
+    fill_via: "local-values files 別 replacements"
+    required: false
+    occurrences: 26
+    files: 11
+  - name: "<light-model>"
+    meaning: "最軽量モデルの役割段"
+    fill_via: "local-values files 別 replacements"
+    required: false
+    occurrences: 48
+    files: 14
+  - name: "<other-model>"
+    meaning: "その他のモデルの役割段"
+    fill_via: "local-values files 別 replacements"
+    required: false
+    occurrences: 29
+    files: 4
+  - name: "<provider-a>"
+    meaning: "プロバイダの区別（A）"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 54
+    files: 13
+  - name: "<provider-b>"
+    meaning: "プロバイダの区別（B）"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 23
+    files: 7
+  - name: "<instance-b>"
+    meaning: "実行インスタンスの区別（B）"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 6
+    files: 4
+  - name: "<instance-c>"
+    meaning: "実行インスタンスの区別（C）"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 1
+    files: 1
+  - name: "<connector-setup-bin>"
+    meaning: "コネクタ設定ツールの置き場"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 4
+    files: 4
+  - name: "<your-github-id>"
+    meaning: "利用者の GitHub ID"
+    fill_via: "local-values replacements"
+    required: false
+    occurrences: 3
+    files: 3
+  - name: "<host-stack>"
+    meaning: "ホスト側スタックの区別"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 4
+    files: 2
+  - name: "<infra-repo>"
+    meaning: "基盤リポジトリの区別"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 2
+    files: 2
+  - name: "<quota-project>"
+    meaning: "課金・枠プロジェクトの区別"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 1
+    files: 1
+  - name: "<email>"
+    meaning: "メールアドレス"
+    fill_via: "local-values replacements"
+    required: false
+    occurrences: 2
+    files: 1
+  - name: "<app>"
+    meaning: "対象アプリの区別"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 13
+    files: 5
+  - name: "<tools_dir>"
+    meaning: "道具置き場のパス"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 7
+    files: 4
+  - name: "<tailnet-ip>"
+    meaning: "接続先の tailnet IP"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 3
+    files: 2
+  - name: "<shell-backend>"
+    meaning: "シェル接続バックエンドの区別"
+    fill_via: "読み替えのみ（実値埋め込み対象外）"
+    required: false
+    occurrences: 1
+    files: 1
+  - name: "dummy ports (10000, 10010, 10014, 10027, 10044)"
+    meaning: "実ポートを伏せた架空の10000番台"
+    fill_via: "local-values replacements（単語境界置換）"
+    required: false
+    occurrences: 17
+    files: 5
+env_vars:
+  - name: "BRIDGES_ALLOW_UNAUTH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 2
+  - name: "BRIDGES_CONSULT_PROJECT_ID"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BRIDGES_FRONT_GATE"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BRIDGES_HOST"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BRIDGES_PATH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 2
+  - name: "CHECK_LEDGER_PATH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "DYNAMIC_CREDENTIALS_BIN"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 3
+  - name: "ENV_VAULT_REPO"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "ENV_VAULT_SKIP_HOST_FETCH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "EXPORT_AUTHOR_EMAIL"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "FASTPATH_MANDATE_FROM"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "FASTPATH_MECHANIZE_FROM"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "FASTPATH_SRC"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "FAST_GATE_UNDER_TEST"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "GITHUB_CLI_BIN"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 3
+  - name: "HOST_COMPOSE_FILE"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "HOST_SSH_HELPER"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 2
+  - name: "HTTPS_PROXY"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "JEV_CITE_JEV_PATH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "JEV_CITE_SCRIPT"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "JEV_SCRIPT"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "LD_LIBRARY_PATH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "OKF_WORKSPACE_ROOT"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "OPT_GUARD_HOME"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "OPT_GUARD_LLM_GATE_FROM"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "OPT_GUARD_STATE"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "OPT_GUARD_TODAY"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "OPT_GUARD_TTL"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "PATH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 2
+  - name: "SETTLE_SWEEP_BRIDGE_CLI"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "SETTLE_SWEEP_DB"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "SETTLE_SWEEP_EXEC"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "SETTLE_SWEEP_LOG"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "SETTLE_SWEEP_SSH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "STUB_STATE"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "T3_BASE"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+components:
+  - id: guide
+    path: "GUIDE.md"
+    role: "読み方・取り入れ方の案内（人とエージェント向け）"
+    depends_on: []
+    deploy_to: "リポジトリ直下"
+    adoption: adoptable
+    lifecycle: active
+    required_placeholders: []
+    required_env_vars: []
+  - id: overview
+    path: "README.md"
+    role: "全体像と設計思想、ライセンスと範囲の明記"
+    depends_on: []
+    deploy_to: "リポジトリ直下"
+    adoption: adoptable
+    lifecycle: active
+    required_placeholders: []
+    required_env_vars: []
+  - id: operating-rules
+    path: "AGENTS.md"
+    role: "実際に使う運用ルールの一般化版"
+    depends_on: []
+    deploy_to: "利用者の指示ファイルとして読み替える"
+    adoption: adoptable
+    lifecycle: active
+    required_placeholders: []
+    required_env_vars: []
+  - id: public-docs
+    path: "workspace/public-docs/"
+    role: "作法・設計メモの一般化文書"
+    depends_on: [operating-rules]
+    deploy_to: "利用者の文書置き場"
+    adoption: adoptable
+    lifecycle: active
+    required_placeholders: []
+    required_env_vars: []
+  - id: skills
+    path: "workspace/custom-skills/"
+    role: "作業手順をまとめたスキル群"
+    depends_on: [operating-rules]
+    deploy_to: "利用者のスキル置き場"
+    adoption: adoptable
+    lifecycle: active
+    required_placeholders: []
+    required_env_vars: []
+  - id: tools
+    path: "workspace/tools/"
+    role: "単体完結の決定論的なチェック・集計の道具とテスト"
+    depends_on: [operating-rules]
+    deploy_to: "利用者の workspace/tools/"
+    adoption: adoptable
+    lifecycle: active
+    required_placeholders: ["<container-user>", "<container>", "<tailnet-host>"]
+    required_env_vars: []
+  - id: host-dependent-tools
+    path: "workspace/tools/"
+    role: "ホスト側設定・資格情報サロゲート前提の道具（check_shared_rules_sync / jev 系。reference-only）"
+    depends_on: [tools]
+    deploy_to: "配備対象ではない（reference-only）"
+    adoption: reference-only
+    lifecycle: active
+    external_deps: "dynamic_credentials（未収録の資格情報サロゲート）とホスト側設定。jev 系は無い環境では判定不可として縮退し、check_shared_rules_sync は参照専用で配線キーの読み替えが要る"
+    required_placeholders: []
+    required_env_vars: []
+  - id: delegation-client
+    path: "workspace/tools/bridges/"
+    role: "委譲基盤への派遣・検査・配送のクライアントと手順正本（ホスト側ブリッジ未収録のため reference-only）"
+    depends_on: [tools]
+    deploy_to: "配備対象ではない（reference-only）"
+    adoption: reference-only
+    lifecycle: active
+    external_deps: "ホスト側ブリッジ（未収録）と dynamic_credentials（未収録の資格情報サロゲート）。import はできるが、資格情報ヘルパーが無い環境では無認証送信せず停止する。provider_b_submit.py 等の送信補助も未収録"
+    required_placeholders: ["<tailnet-host>"]
+    required_env_vars: []
+  - id: collector
+    path: "workspace/tools/env_vault_sync.py"
+    role: "許可リスト収集・一般化・ゲート・索引生成（参考収録）"
+    depends_on: [tools]
+    deploy_to: "配備対象ではない（reference-only）"
+    adoption: reference-only
+    lifecycle: active
+    external_deps: "私的登録簿と置換キー（未収録）。そのまま実行する部品ではなく、収集・一般化・ゲートの設計参考"
+    required_placeholders: ["<container-user>", "<container>", "<tailnet-host>"]
+    required_env_vars: []
+  - id: localize
+    path: "workspace/tools/env_vault_localize.py"
+    role: "配備時にローカル設定から実値を埋め込む道具"
+    depends_on: []
+    deploy_to: "配備側で実行し、実値ファイルは repo 外"
+    adoption: adoptable
+    lifecycle: active
+    required_placeholders: []
+    required_env_vars: []
+  - id: ui-catalog
+    path: "workspace/ui-catalog/catalog.md"
+    role: "回答用 UI の候補カタログ（テンプレート本体は未収録）"
+    depends_on: [skills]
+    deploy_to: "利用者の文書置き場"
+    adoption: adoptable
+    lifecycle: active
+    required_placeholders: []
+    required_env_vars: []

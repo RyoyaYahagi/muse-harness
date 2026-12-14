@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+local-values.json
+*.local.json
+env_vault_keys.local.json
+env-vault-private/
+prod-canon*.json
+.env
+.env.*
+!.env.example

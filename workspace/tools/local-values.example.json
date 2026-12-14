@@ -1,0 +1,46 @@
+{
+  "_comment": "配備時に実値を埋め込むためのローカル設定の見本。実値ファイルは repo 外（既定 ~/workspace/tools/env-vault-private/local-values.json）に置き、ここにはダミーだけを書く。env_vault_localize.py が読む。ダミーポートは実ポートと無関係な値で、対応は利用者が自分の環境に合わせて書く。削除済みブリッジの env と未使用ポートは載せない。",
+  "env": {
+    "BRIDGES_HOST": "your-host.example.com",
+    "BRIDGES_FRONT_GATE": "1",
+    "BRIDGES_ALLOW_UNAUTH": "0",
+    "BRIDGES_CONSULT_PROJECT_ID": "your-consult-project",
+    "T3_BASE": "http://127.0.0.1:20027",
+    "FASTPATH_MANDATE_FROM": "2000-01-01T00:00:00+00:00",
+    "FASTPATH_MECHANIZE_FROM": "2000-01-01T00:00:00+00:00",
+    "OPT_GUARD_LLM_GATE_FROM": "2000-01-01",
+    "HOST_SSH_HELPER": "/path/to/ssh-host.sh",
+    "HOST_COMPOSE_FILE": "/path/to/compose.yml",
+    "GITHUB_CLI_BIN": "github",
+    "DYNAMIC_CREDENTIALS_BIN": "/path/to/connector-setup-bin"
+  },
+  "replacements": {
+    "<tailnet-host>": "your-host.example.com",
+    "<container>": "your-container",
+    "<container-user>": "your-container-user",
+    "<host-root>": "/srv/your-host",
+    "<host-stack>": "your-host-stack",
+    "<vault-name>": "YourVault",
+    "<your-github-id>": "your-github-id",
+    "<infra-repo>": "your-infra-repo",
+    "10000": "20000",
+    "10010": "20010",
+    "10014": "20014",
+    "10027": "20027",
+    "10044": "20044"
+  },
+  "files": {
+    "workspace/tools/bridges/bridges.py": {
+      "replacements": {
+        "<strong-model>": "your-strong-model",
+        "<mid-model>": "your-mid-model",
+        "<light-model>": "your-light-model"
+      }
+    }
+  },
+  "required": [
+    "<tailnet-host>",
+    "<container>",
+    "<container-user>"
+  ]
+}

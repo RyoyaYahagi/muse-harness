@@ -1,0 +1,1 @@
+{"dependencies":{"mathjax-full":"^3.2.1"},"description":"tex2svg.js（数式の SVG 変換）の依存定義","name":"mathjax","private":true,"version":"1.0.0"}

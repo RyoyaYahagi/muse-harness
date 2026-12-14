@@ -1,0 +1,13 @@
+{
+  "version_field": "version",
+  "scopes": null,
+  "items_key": "results",
+  "key": ["id"],
+  "selected": "chosen",
+  "rank": "rank",
+  "score": "score",
+  "counts": [],
+  "labels": {"selected": "選択集合", "rank1": "rank1集合", "score": "score", "items": "一覧"},
+  "anon_fields": ["name"],
+  "key_format": "flat"
+}
