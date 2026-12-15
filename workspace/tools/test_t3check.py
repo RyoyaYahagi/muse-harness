@@ -399,5 +399,26 @@ class HanronWakuTest(unittest.TestCase):
         self.assertEqual(hanron_warn_lines(out), [], out)
 
 
+class FrontierModeTest(unittest.TestCase):
+    """<frontier-model>/<strong-model> 宛ては最小限（2000-01-01 本人の決定）。"""
+
+    MINIMAL = ("材料の所在： 同梱（理由： リンクは本文に明記）\n\n"
+               + GENBUN + "聴いて評価して。\n")
+
+    def test_minimal_brief_passes_without_warns(self):
+        for model in ("<frontier-model>"):
+            code, out = run_brief(self.MINIMAL, "--for-model", model)
+            self.assertEqual(code, 0, out)
+            self.assertIn("selected_mode=frontier", out)
+            self.assertIn("warns=0", out)
+
+    def test_boilerplate_warns(self):
+        code, out = run_brief(
+            self.MINIMAL + "判定は三状態で、冒頭に要点ブロックを置くこと\n",
+            "--for-model", "<frontier-model>")
+        self.assertEqual(code, 0, out)
+        self.assertIn("frontier宛てに定型句", out)
+
+
 if __name__ == "__main__":
     unittest.main()

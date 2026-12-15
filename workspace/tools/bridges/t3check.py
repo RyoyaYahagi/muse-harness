@@ -236,6 +236,8 @@ def mode_for_model(model: str) -> str:
     （<light-model>／<other-model> 等）は standard。
     """
     m = model.lower()
+    if "<frontier-model>" in m or "<strong-model>" in m:
+        return "frontier"
     if "strong" in m:
         return "strong"
     if "mid" in m:
@@ -442,8 +444,55 @@ def budget_brief_warns(body):
     return warns
 
 
+# dispatch の文字数上限接近の物差し (Stage 2, 2000-01-01)。BRIEF §9
+# 「dispatch メッセージは約100K字を超えたら分割する」(131,080字で
+# run 開始前に failed、境界は100K〜131K字) を停止側の閾値にする。
+# ブリッジ上限 CAP=200,000字の切り捨てとは別物で、こちらが先に効く。
+DISPATCH_CHAR_LIMIT = 100000
+
+
+def vm_path_hits(body: str) -> list:
+    """VM 側パス参照の (pattern, 行番号) 一覧。cmd_brief の fail と
+    dispatch 軽量ハードブロックが共用する単一の物差し。"""
+    patterns = [
+        r"~/workspace/", r"~/hooks/", r"~/memory/", r"~/side-chats/",
+        r"/home/" + re.escape(os.path.basename(os.path.expanduser("~")))
+        + r"/", r"~/MEMORY\.md", r"~/AGENTS\.md", r"~/USER\.md",
+        r"~/SOUL\.md", r"~/IDENTITY\.md",
+        r"~/PROACTIVE_PREFERENCES\.md",
+    ]
+    hits = []
+    for pat in patterns:
+        for m in re.finditer(pat, body):
+            hits.append((pat, body[:m.start()].count("\n") + 1))
+    return hits
+
+
+def dispatch_hard_block_reasons(text: str) -> list:
+    """dispatch でも停止側にする軽量2点 (Stage 2, 2000-01-01)。
+
+    継続メッセージは全文ブリーフではないため brief 検査全体は
+    報告のみのまま。ただし VM 側ローカルパスの混入 (T3 環境に
+    無く run が止まる) と文字数上限接近 (100K字超は分割) は
+    宛先モデルによらず有害なので、送信前に止める理由を返す。
+    """
+    reasons = []
+    for pat, line in vm_path_hits(text):
+        reasons.append(
+            f"VM 側パスの参照（{pat}、{line}行目）：T3 の環境には無い。"
+            "要点を本文に同梱すること")
+    n = len(text)
+    if n > DISPATCH_CHAR_LIMIT:
+        reasons.append(
+            f"文字数上限接近（{n:,}字 > dispatch 目安"
+            f"{DISPATCH_CHAR_LIMIT:,}字）：分割して送ること"
+            "（BRIEF-PROCEDURES.md §9）")
+    return reasons
+
+
 def cmd_brief(brief_file: str | None = None, other: bool = False,
               strong: bool = False, mid: bool = False,
+              frontier: bool = False,
               for_model: str | None = None,
               body: str | None = None) -> int:
     """ブリーフの機械検査：必須セクション（## 見出し）・プレモータム・鮮度ステップ・長さ。
@@ -462,9 +511,11 @@ def cmd_brief(brief_file: str | None = None, other: bool = False,
     for_model が指定され、明示フラグ（--strong／--mid／--other）が無い場合は、
     mode_for_model でモードを自動選択する。選択結果は出力の先頭に出す。
     """
-    if for_model and not (other or strong or mid):
+    if for_model and not (other or strong or mid or frontier):
         selected = mode_for_model(for_model)
-        if selected == "strong":
+        if selected == "frontier":
+            frontier = True
+        elif selected == "strong":
             strong = True
         elif selected == "mid":
             mid = True
@@ -489,34 +540,48 @@ def cmd_brief(brief_file: str | None = None, other: bool = False,
     def has_heading(*words):
         return any(l.startswith("##") and any(w in l for w in words) for l in lines)
 
+    # frontier（<frontier-model>/<strong-model>、2000-01-01 本人の決定）：定型見出し・
+    # 完了条件定型・鮮度・Issue・報告形式の検査を外し、逆に定型句の混入と
+    # 長さを warn する。指示原文と材料の所在（経路側の装置）と安全系 fail は残す。
+    if frontier:
+        for pat in ("要点ブロック", "三状態", "プレモータム", "反論枠",
+                    "申告:", "申告：", "完了条件の定型"):
+            if pat in body:
+                warns.append(
+                    f"frontier宛てに定型句（「{pat}」）がある：最小限の"
+                    "プロンプトに削ること（2000-01-01 本人の決定）")
+        if len(body) > 2000:
+            warns.append(
+                f"frontier宛てブリーフが長い（{len(body)}字 > 目安2,000字）："
+                "指示と材料参照だけに削ること")
     # 必須見出しは通常は fail。strong では warn に降格する（上の docstring 参照）。
     heading_sink = warns if strong else fails
-    if not has_heading("目的"):
+    if not frontier and not has_heading("目的"):
         heading_sink.append("「## 目的」見出しがない")
-    if not has_heading("背景", "前提"):
+    if not frontier and not has_heading("背景", "前提"):
         # 4要素（目的・背景・制約・完了条件）のうち背景だけ検査が無かった
         # （2000-01-01、機械化の棚卸しで発見）。前提の節で担うブリーフも
         # あるため fail ではなく warn に留める。
         warns.append("「## 背景／前提」見出しがない（4要素の背景に当たる節を確認）")
-    if not has_heading("制約"):
+    if not frontier and not has_heading("制約"):
         heading_sink.append("「## 制約」見出しがない")
-    if not has_heading("完了条件", "受け入れ条件"):
+    if not frontier and not has_heading("完了条件", "受け入れ条件"):
         heading_sink.append("「## 完了条件／受け入れ条件」見出しがない")
     # 完了条件の定型（2000-01-01、評価・完了条件の設計 v2 の反映。
     # BRIEF-PROCEDURES.md §1「完了条件の定型」が正本）：申告・三状態・
     # 条件変更の記録の3点は、意味の判定ができないため warn 止まり。
-    if not has("申告"):
+    if not frontier and not has("申告"):
         warns.append("完了条件の定型に「申告」（未確認・未実施の列挙）の指定がない")
-    if not has("正当な停止", "三状態"):
+    if not frontier and not has("正当な停止", "三状態"):
         warns.append("三状態（完了／正当な停止／未完了）への言及がない")
-    if not has("条件の変更", "完了条件を後から変える", "条件を後から変える"):
+    if not frontier and not has("条件の変更", "完了条件を後から変える", "条件を後から変える"):
         warns.append("完了条件の変更時の記録（変えた内容と理由）への言及がない")
     # 反論枠（2000-01-01、本人の採用。定型の正本は BRIEF-PROCEDURES.md §1
     # 「反論枠の定型」）：企画・大きめの委譲・新しい仕組みの立ち上げでは
     # 作る前に弱点と死角を出させる。対象かどうかの意味判定はできないため、
     # 信号語がある場合だけ発火し、反論枠への言及も例外宣言
     # （反論枠：なし（理由：…））も無ければ warn 止まりとする。
-    if has("企画", "新しい仕組み", "新規の仕組み", "仕組みの立ち上げ",
+    if not frontier and has("企画", "新しい仕組み", "新規の仕組み", "仕組みの立ち上げ",
            "設計の決定", "大きめの委譲"):
         if not has("反論枠", "どこがまずい", "弱点と死角", "弱点・死角"):
             warns.append(
@@ -583,13 +648,13 @@ def cmd_brief(brief_file: str | None = None, other: bool = False,
     # 送らない決まりになったため、欄の有無は検査しない（点検自体は窓口の
     # 内部作業として残る）。参照クラス欄も同日に全モデル窓口内化され、
     # もともと検査対象外。
-    if not has("git fetch", "origin/main"):
+    if not frontier and not has("git fetch", "origin/main"):
         warns.append("鮮度ステップ（git fetch / origin/main 起点）への言及がない")
-    if not has("Issue"):
+    if not frontier and not has("Issue"):
         warns.append("Issue への参照がない")
-    if not has("報告"):
+    if not frontier and not has("報告"):
         warns.append("報告形式の指定がない")
-    elif not strong and not has("要点ブロック"):
+    elif not frontier and not strong and not has("要点ブロック"):
         # 二層フォーマット（2000-01-01 本人採用）：報告の冒頭に要点ブロック
         # （結論・合否・主要数値を固定形式で列挙）を置かせ、窓口はそれを
         # 言い換えず転送する。要点ブロックの指定が無いブリーフは warn。
@@ -648,17 +713,10 @@ def cmd_brief(brief_file: str | None = None, other: bool = False,
     # T3 のエージェントは Host 側で動くため VM のパスは存在せず、参照があると
     # 「必須資料が無い」で run が止まる。要点はブリーフ本文への同梱が正しい直し方。
     # リポジトリ相対パス（src/... や .github/...）は対象外。
-    vm_path_patterns = [
-        r"~/workspace/", r"~/hooks/", r"~/memory/", r"~/side-chats/",
-        r"/home/" + re.escape(os.path.basename(os.path.expanduser("~"))) + r"/", r"~/MEMORY\.md", r"~/AGENTS\.md", r"~/USER\.md",
-        r"~/SOUL\.md", r"~/IDENTITY\.md", r"~/PROACTIVE_PREFERENCES\.md",
-    ]
-    for pat in vm_path_patterns:
-        for m in re.finditer(pat, body):
-            line = body[:m.start()].count("\n") + 1
-            fails.append(
-                f"VM 側パスの参照（{pat}、{line}行目）：T3 の環境には無い。"
-                "要点をブリーフ本文に同梱すること")
+    for pat, line in vm_path_hits(body):
+        fails.append(
+            f"VM 側パスの参照（{pat}、{line}行目）：T3 の環境には無い。"
+            "要点をブリーフ本文に同梱すること")
     # 個人公開の成果物チェックの発動（2000-01-01、本人の恒常ルール＋機械化）。
     # ブリーフが HF モデル／GitHub リポジトリを参照し、名前空間が信頼リストに
     # 無ければ、点検の証跡参照を必須にする（無ければ fail）。
@@ -1072,6 +1130,7 @@ if __name__ == "__main__":
         sys.exit(cmd_brief(sys.argv[2], other="--other" in _flags,
                            strong="--strong" in _flags,
                            mid="--mid" in _flags,
+                           frontier="--frontier" in _flags,
                            for_model=_for_model))
     if len(sys.argv) >= 2 and sys.argv[1] == "<provider-b>-brief" and len(sys.argv) == 3:
         sys.exit(cmd_provider_b_brief(sys.argv[2]))

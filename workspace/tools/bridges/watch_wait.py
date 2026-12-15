@@ -73,6 +73,19 @@ def foreign_owner(tid):
             and cur.get("state") in ("waiting", "handed_off"))
 
 
+def format_stopvalve(sv, limit_bytes=1024):
+    """stopvalve 同梱行の上限 (Stage 2, 2000-01-01)。handoff 全体を
+    要点抜粋3KB＋メタ情報に固定する I/O 境界の一部で、停止弁の
+    handoff 本文が長い場合に stdout が膨らまないよう切り詰める。
+    全文は t3 stopvalve / collect 側で読める。"""
+    line = "stopvalve: " + json.dumps(sv, ensure_ascii=False)
+    data = line.encode("utf-8")
+    if len(data) <= limit_bytes:
+        return line
+    cut = data[:limit_bytes - 32].decode("utf-8", "ignore")
+    return cut + "…(truncated)"
+
+
 def log_delivery(rec):
     path = os.path.join(wa.STATE_DIR, "fastpath-deliveries.jsonl")
     try:
@@ -227,8 +240,7 @@ def main():
                       f"ordinal={ordinal} status={status} "
                       f"waited_secs={waited:.1f}")
                 if sv is not None:
-                    print("stopvalve: " + json.dumps(
-                        sv, ensure_ascii=False))
+                    print(format_stopvalve(sv))
                 return 0
             # 終端検知: 報告を取り、lease を handed_off にして終了する。
             fr = row.get("final_report")
@@ -255,7 +267,7 @@ def main():
             print(f"FASTPATH_HANDOFF thread={tid} ordinal={ordinal} "
                   f"status={status} waited_secs={waited:.1f}")
             if sv is not None:
-                print("stopvalve: " + json.dumps(sv, ensure_ascii=False))
+                print(format_stopvalve(sv))
             # 回収は要点抜粋+パスが既定 (2000-01-01 スライサー)。
             # ack だけなら watch_ack、lengths 検査込みの再回収や
             # 判断級の原文確認が要る場合だけ collect を使う。

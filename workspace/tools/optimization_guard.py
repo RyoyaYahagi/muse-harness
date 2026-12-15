@@ -14,7 +14,7 @@ Modes:
              weekly pure-growth breaches, MEMORY.md oversized
              items (>1,500B per bullet) and deprecated-word
              residue (terms whose premise is gone: cancelled
-             OTHER_MODEL/<other-model>/<other-model>/other-model routes, the discontinued
+             OTHER_MODEL/<other-model>/other-model routes, the discontinued
              協働の振り返り and <app>). Warn-only: a hit can
              still be a legitimate one-line tombstone fact.
   weekly  -> markdown summary for the weekly memory audit:

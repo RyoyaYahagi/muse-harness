@@ -70,8 +70,16 @@ Usage:
                            messages + lengths + ack three-turn
                            recovery on a high-context chat)
   bridges.py t3 messages <thread_id> [--after <ISO8601>] [--limit N]
+                          [--summary]
                           (T3 thread messages newer than the watermark,
-                           read-only; without --after, the latest N)
+                           read-only; without --after, the latest N.
+                           --summary (Stage 2, 2000-01-01): save the
+                           full JSON to ~/hooks/state/messages-<tid>.json
+                           and print only a <=3KB summary: excerpt of
+                           the last assistant message (yoten/conclusion
+                           first) + total_chars / truncated / full_path.
+                           Default stays verbatim for internal callers
+                           that parse the messages)
   bridges.py t3 runs <thread_id>
                           (T3 thread's latest run status, read-only)
   bridges.py t3 runs-batch <thread_id> [<thread_id> ...]
@@ -111,8 +119,15 @@ Usage:
                           [--skip-t3check]
                           (Integrated t3check (2000-01-01): the brief
                            inspection runs report-only (a dispatch file
-                           is not necessarily a full brief, so it never
-                           blocks), and after a successful dispatch the
+                           is not necessarily a full brief), except two
+                           lightweight hard blocks (Stage 2, 2000-01-01):
+                           a VM-local path in the text, or >100K chars
+                           (the split threshold) stop the send before
+                           anything is journaled; the destination model
+                           is read from the dispatch journal's create
+                           record and named in the block output.
+                           --skip-t3check bypasses both, journaled.
+                           After a successful dispatch the
                            sent verbatim check and the lengths cap
                            check run automatically; all results are
                            embedded in the output JSON under "t3check".
@@ -175,8 +190,10 @@ Usage:
                            reorder --order-key <k> [--active],
                            cmd --file <json> for a raw command;
                            deletions are not supported)
-  bridges.py t3 project-create --project <uuid> --title <t> --root <path>
-  bridges.py t3 project-update --project <uuid> --file <json>
+  bridges.py t3 project-create --project <id> --title <t> --root <path>
+  bridges.py t3 project-update --project <id> --file <json>
+                          (project ids may be bare uuids or mcp:<uuid>
+                           for MCP-registered projects)
 """
 import hashlib, json, os, re, shlex, subprocess, sys, urllib.request, urllib.parse, uuid
 
@@ -1228,6 +1245,70 @@ def _fetch_thread_messages(tid):
     out = call("t3", f"/thread/{tid}/messages", timeout=120)
     return (out or {}).get("messages", [])
 
+def _journal_model_for_thread(tid, path=None):
+    """Destination model of a thread from the dispatch journal's
+    create record (kind=done, thread_id, model). Latest wins, so a
+    model switch recorded later would override. None when the
+    journal has no create record for the thread (pre-journal or
+    externally created threads): callers fail open on the model
+    name only, never on the hard-block checks themselves."""
+    model = None
+    try:
+        with open(path or _JOURNAL_PATH, encoding="utf-8") as fh:
+            for line in fh:
+                try:
+                    rec = json.loads(line)
+                except Exception:
+                    continue
+                if (isinstance(rec, dict)
+                        and rec.get("kind") == "done"
+                        and rec.get("thread_id") == tid
+                        and rec.get("model")):
+                    model = rec["model"]
+    except Exception:
+        return None
+    return model
+
+
+def _messages_summary(out, tid, state_dir=None):
+    """t3 messages --summary (Stage 2, 2000-01-01): full JSON to a
+    file, stdout summary <=3KB (excerpt + chars + truncated + path),
+    the same I/O boundary as watch_wait / t3 collect. The excerpt is
+    the last assistant message sliced by watch_ack.slice_report
+    (yoten/conclusion first), trimmed further until the whole
+    summary JSON fits 3KB."""
+    wa = _watch_ack_mod()
+    msgs = (out or {}).get("messages") or []
+    state_dir = state_dir or wa.STATE_DIR
+    os.makedirs(state_dir, exist_ok=True)
+    full_path = os.path.join(state_dir, f"messages-{tid}.json")
+    with open(full_path, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False)
+    total_chars = sum(len(m.get("text") or m.get("content") or "")
+                      for m in msgs if isinstance(m, dict))
+    last_assistant = ""
+    for m in reversed(msgs):
+        if isinstance(m, dict) and (m.get("role") or m.get("author")) \
+                == "assistant":
+            last_assistant = m.get("text") or m.get("content") or ""
+            break
+    sliced = wa.slice_report(last_assistant)
+    summary = {"thread_id": tid, "messages": len(msgs),
+               "total_chars": total_chars,
+               "last_assistant_chars": sliced["report_chars"],
+               "excerpt_kind": sliced["excerpt_kind"],
+               "truncated": sliced["truncated"],
+               "excerpt": sliced["excerpt"],
+               "full_path": full_path}
+    # The excerpt alone is <=3KB; the envelope must fit too.
+    while len(json.dumps(summary, ensure_ascii=False)
+              .encode("utf-8")) > 3072 and summary["excerpt"]:
+        cut = summary["excerpt"].encode("utf-8")[:-256] \
+            .decode("utf-8", "ignore")
+        summary["excerpt"] = cut
+        summary["truncated"] = True
+    return summary
+
 def _t3check_post(tid, sent_text, fetcher=None):
     """Post-send sent/lengths verification against the thread's actual
     messages, comparing the exact text that was sent (which may carry
@@ -1800,7 +1881,11 @@ def main():
             if q:
                 path += "?" + urllib.parse.urlencode(q)
             out = call("t3", path, timeout=120)
-            print(json.dumps(out, ensure_ascii=False, indent=1))
+            if "--summary" in rest:
+                print(json.dumps(_messages_summary(out, tid),
+                                 ensure_ascii=False))
+            else:
+                print(json.dumps(out, ensure_ascii=False, indent=1))
         elif sub == "runs":
             out = call("t3", f"/thread/{tid}/runs", timeout=120)
             print(json.dumps(out, ensure_ascii=False, indent=1))
@@ -1870,15 +1955,39 @@ def main():
                       encoding="utf-8") as fh:
                 text = fh.read()
             text = _declare_budget_in_text(rest, text)
+            # Destination model from the journal's create record
+            # (Stage 2, 2000-01-01): the brief check now runs in the
+            # thread's actual mode instead of always standard.
+            _dispatch_model = _journal_model_for_thread(tid)
+            # Lightweight hard block (Stage 2): the brief check as a
+            # whole stays report-only for dispatch, but a VM-local
+            # path and >100K chars stop the send before journaling.
+            if "--skip-t3check" not in rest:
+                _hard = _t3check_mod().dispatch_hard_block_reasons(text)
+                if _hard:
+                    print(json.dumps(
+                        {"sent": False,
+                         "code": "dispatch_hard_block",
+                         "thread_id": tid,
+                         "model": _dispatch_model,
+                         "reasons": _hard,
+                         "fix_hint": "直して再送すること。"
+                         "意図的な例外は --skip-t3check"
+                         "（ジャーナルに残る）"},
+                        ensure_ascii=False, indent=1))
+                    print("blocked: " + " / ".join(_hard),
+                          file=sys.stderr)
+                    raise SystemExit(1)
             # Integrated t3check (2000-01-01): report-only brief
             # check. A dispatch file is not necessarily a full brief,
-            # so unlike create this never blocks the send; the result
-            # rides in the output's "t3check" key. The thread's model
-            # is not known here, so the check runs in standard mode.
+            # so unlike create this never blocks the send (the two
+            # hard-block points above excepted); the result rides in
+            # the output's "t3check" key.
             _t3check_brief = None
             if "--skip-t3check" not in rest:
                 _t3check_brief = _t3check_brief_report(
-                    rest[rest.index("--file") + 1], None, text=text)
+                    rest[rest.index("--file") + 1], _dispatch_model,
+                    text=text)
             # Circuit breaker: resolve the thread's provider from its
             # latest run; unknown provider fails open inside the gate.
             _provider = None

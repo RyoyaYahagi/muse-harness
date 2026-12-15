@@ -289,6 +289,15 @@ _GENERALIZED_FILES = [
 
 
     ("fast_gate.json", "workspace/tools/fast_gate.json"),
+
+
+
+    ("tools/bridges/brief_template.py",
+     "workspace/tools/bridges/brief_template.py"),
+    ("tools/outing_precheck.py",
+     "workspace/tools/outing_precheck.py"),
+    ("tools/backup_freshness_check.py",
+     "workspace/tools/backup_freshness_check.py"),
 ]
 
 
@@ -1497,6 +1506,13 @@ def sanitize_generalize(text: str, dest_rel: str) -> tuple[str, int]:
     sub(r'if "other" in m:', 'if "other" in m:')
 
 
+    sub(r"(<[a-z-]+-model>)[-_.]\d[0-9A-Za-z.-]*", r"\1")
+    sub(r'("<[a-z-]+>" in m) or \1', r"\1")
+    sub(r"(<[a-z-]+-model>)/\1", r"\1")
+    sub(r"<<([a-z-]+-model)>>", r"<\1>")
+    sub(r'("<[a-z-]+-model>")(?:, \1)+', r"\1")
+
+
     sub(r'"/home/<user>/workspace/tools/jev\.py"',
         'os.path.join(os.path.dirname(os.path.abspath(__file__)), '
         '"jev.py")')
@@ -1789,6 +1805,36 @@ def author_gate_hits(repo: Path, base: str | None) -> list[str]:
             if not email.endswith("@users.noreply.github.com"):
                 bad.append(email)
     return sorted(set(bad))
+
+
+
+_COLLECTOR_SUBJECT_RE = re.compile(
+    r"^env sync (?:\d{4}-\d{2}-\d{2} \d{2}:\d{2} )?\(\d+ files\)$")
+
+
+def manual_commit_hits(repo: Path, base: str | None) -> list[str]:
+    ""
+    if not base:
+        return []
+    if run_git(repo, "cat-file", "-e", base,
+               check=False).returncode != 0:
+        return []
+    r = run_git(repo, "log", "--format=%h%x00%ae%x00%ce%x00%s",
+                f"{base}..HEAD", check=False)
+    if r.returncode != 0:
+        return [f"manual_commit_gate: log failed ({base[:7]}..HEAD)"]
+    hits = []
+    for line in r.stdout.splitlines():
+        parts = line.split("\x00", 3)
+        if len(parts) != 4:
+            hits.append(f"manual_commit_gate: unparsable log: {line}")
+            continue
+        short, author, committer, subject = parts
+        if (author != EXPORT_AUTHOR_EMAIL
+                or committer != EXPORT_AUTHOR_EMAIL
+                or not _COLLECTOR_SUBJECT_RE.match(subject)):
+            hits.append(f"{short} {subject}")
+    return hits
 
 
 
@@ -2215,18 +2261,31 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 """
 
-GITIGNORE_TEXT = """__pycache__/
-*.pyc
-.DS_Store
-local-values.json
-*.local.json
-env_vault_keys.local.json
-env-vault-private/
-prod-canon*.json
-.env
-.env.*
-!.env.example
-"""
+def _gitignore_escape(path: str) -> str:
+    ""
+    if (not path or path.startswith("/") or "\n" in path
+            or path.split("/")[0] == ".."):
+        raise ValueError(f"許可リストに載せられないパス: {path!r}")
+    escaped = (path.replace("\\", "\\\\").replace("*", "\\*")
+               .replace("?", "\\?").replace("[", "\\["))
+    if escaped[:1] in "#!":
+        escaped = "\\" + escaped
+    stripped = escaped.rstrip(" ")
+    return stripped + "\\ " * (len(escaped) - len(stripped))
+
+
+def build_gitignore_text(desired) -> str:
+    ""
+    allowed = sorted(set(desired) | KEEP_FILES)
+    lines = [
+        "# 収集器が生成する。手で編集しない（次回収集で上書き）。",
+        "# 原則すべて無視し、許可リストのファイルだけを開ける。",
+        "*",
+        "!*/",
+    ]
+    lines += [f"!/{_gitignore_escape(path)}" for path in allowed]
+    return "\n".join(lines) + "\n"
+
 
 
 
@@ -2915,7 +2974,8 @@ def collect(repo: Path) -> dict:
     lic = repo / "LICENSE"
     lic.write_text(LICENSE_TEXT, encoding="utf-8")
     gi = repo / ".gitignore"
-    gi.write_text(GITIGNORE_TEXT, encoding="utf-8")
+    gi.write_text(build_gitignore_text(desired.keys()),
+                  encoding="utf-8")
 
     for obsolete in _OBSOLETE_ROOT_FILES:
         target = repo / obsolete
@@ -3015,8 +3075,11 @@ def collect(repo: Path) -> dict:
 
 
 def run_git(repo: Path, *args: str, check: bool = True,
-            timeout: int = 180) -> subprocess.CompletedProcess:
+            timeout: int = 180,
+            env_extra: dict | None = None) -> subprocess.CompletedProcess:
     env = dict(os.environ)
+    if env_extra:
+        env.update(env_extra)
     env["GIT_SSH_COMMAND"] = (
         "ssh -i ~/.ssh/id_ed25519 -o IdentitiesOnly=yes "
         "-o StrictHostKeyChecking=accept-new -o BatchMode=yes")
@@ -3080,8 +3143,16 @@ def push_via_host(repo: Path, head: str) -> tuple[bool, str]:
         bundle.unlink(missing_ok=True)
 
 
-def commit_changes(repo: Path) -> tuple[str | None, str, str]:
+def commit_changes(repo: Path,
+                   base: str | None = None) -> tuple[str | None, str, str]:
     ""
+
+
+    _manual = manual_commit_hits(repo, base)
+    if _manual:
+        raise SystemExit(
+            "収集器経由でない commit が保留分に混ざっているため"
+            "停止する: " + ", ".join(_manual))
 
 
 
@@ -3107,9 +3178,14 @@ def commit_changes(repo: Path) -> tuple[str | None, str, str]:
                 or (len(ln) > 1 and ln[0] == " " and ln[1] != " ")]
     sha = None
     if status:
-        now = datetime.now(JST).strftime("%Y-%m-%d %H:%M")
         changed = len(status.splitlines())
-        run_git(repo, "commit", "-m", f"env sync {now} ({changed} files)")
+
+
+        run_git(repo, "commit", "-m",
+                f"env sync ({changed} files)",
+                env_extra={"GIT_AUTHOR_DATE": "2000-01-01T00:00:00+00:00",
+                           "GIT_COMMITTER_DATE":
+                           "2000-01-01T00:00:00+00:00"})
         sha = run_git(repo, "rev-parse", "--short", "HEAD").stdout.strip()
     head = run_git(repo, "rev-parse", "HEAD").stdout.strip()
     detail = ""
@@ -3147,6 +3223,12 @@ def push_head(repo: Path, prev_pushed_sha: str | None
     head = run_git(repo, "rev-parse", "HEAD").stdout.strip()
     if prev_pushed_sha == head:
         return True, head, "already pushed"
+
+    manual = manual_commit_hits(repo, prev_pushed_sha)
+    if manual:
+        return False, prev_pushed_sha, (
+            "manual commit gate: 収集器経由でない commit が"
+            f"含まれるため push しない: {', '.join(manual)}")
     approved = _approved_tree()
     current_tree = tree_hash(repo)
     if not approved:
@@ -3171,7 +3253,7 @@ def push_head(repo: Path, prev_pushed_sha: str | None
 def commit_and_push(repo: Path, prev_pushed_sha: str | None
                     ) -> tuple[str, str | None, str | None, str]:
     ""
-    sha, head, detail = commit_changes(repo)
+    sha, head, detail = commit_changes(repo, prev_pushed_sha)
     if sha is None and prev_pushed_sha == head:
         return "nochange", None, head, "already pushed"
     ok, pushed_sha, pdetail = push_head(repo, prev_pushed_sha)
@@ -3403,6 +3485,13 @@ def main() -> int:
 
 
     if mode == "approve":
+
+        manual = manual_commit_hits(REPO, prev_pushed_sha)
+        if manual:
+            print(json.dumps(
+                {"mode": "approve", "status": "manual_commit_gate",
+                 "manual_commits": manual}, ensure_ascii=False))
+            return 2
         head = run_git(REPO, "rev-parse", "HEAD").stdout.strip()
         prev["approved_tree"] = tree_hash(REPO)
         prev["approved_head"] = head
@@ -3473,7 +3562,7 @@ def main() -> int:
 
 
 
-        sha, head, detail = commit_changes(REPO)
+        sha, head, detail = commit_changes(REPO, prev_pushed_sha)
         info = pending_info(REPO, prev_pushed_sha)
         write_pending_digest(info, stats["sanitized_files"])
         build_diff_json(REPO, info, stats["sanitized_files"])

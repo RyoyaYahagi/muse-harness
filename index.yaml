@@ -8,7 +8,7 @@ entrypoints:
   overview: README.md
   operating_rules: AGENTS.md
   index: index.yaml
-catalog_files_total: 141
+catalog_files_total: 144
 freshness:
   lifecycle: active
   verified_against:
@@ -420,6 +420,12 @@ catalog:
     role: "Coverage check for allowlist-based file collection."
     visibility: public
     third_party: false
+  - path: "workspace/tools/backup_freshness_check.py"
+    kind: tool
+    component: tools
+    role: "日次バックアップの失敗検知（一般化版）"
+    visibility: public
+    third_party: false
   - path: "workspace/tools/bridges/BRIEF-PROCEDURES.md"
     kind: document
     component: delegation-client
@@ -436,6 +442,12 @@ catalog:
     kind: tool
     component: delegation-client
     role: "Delegation client CLI (published copy)."
+    visibility: public
+    third_party: false
+  - path: "workspace/tools/bridges/brief_template.py"
+    kind: tool
+    component: delegation-client
+    role: "ブリーフ雛形の出力 CLI（一般化版）"
     visibility: public
     third_party: false
   - path: "workspace/tools/bridges/checkpoint_watch.py"
@@ -720,6 +732,12 @@ catalog:
     role: "Optimization-state guard (deterministic, warn-only)."
     visibility: public
     third_party: false
+  - path: "workspace/tools/outing_precheck.py"
+    kind: tool
+    component: tools
+    role: "外出系定期ジョブの前段スクリプト判定（一般化版）"
+    visibility: public
+    third_party: false
   - path: "workspace/tools/pbcopy_check.py"
     kind: tool
     component: tools
@@ -922,8 +940,8 @@ placeholders:
     meaning: "最上位モデルの役割段"
     fill_via: "local-values files 別 replacements"
     required: false
-    occurrences: 46
-    files: 13
+    occurrences: 49
+    files: 14
   - name: "<mid-model>"
     meaning: "中位モデルの役割段"
     fill_via: "local-values files 別 replacements"
@@ -940,7 +958,7 @@ placeholders:
     meaning: "その他のモデルの役割段"
     fill_via: "local-values files 別 replacements"
     required: false
-    occurrences: 29
+    occurrences: 28
     files: 4
   - name: "<provider-a>"
     meaning: "プロバイダの区別（A）"
@@ -1033,6 +1051,42 @@ placeholders:
     occurrences: 17
     files: 5
 env_vars:
+  - name: "BACKUP_CHECK_SSH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BACKUP_CHECK_STATE"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BACKUP_PASSWORD_FILE"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BACKUP_REMOTE_PATH"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BACKUP_REPOSITORY"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BACKUP_SERVICE"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BACKUP_STAGE_KEYS"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BACKUP_STAGE_STATUS"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "BACKUP_TIMER"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
   - name: "BRIDGES_ALLOW_UNAUTH"
     fill_via: "local-values env（配備用ツリーの .env.local）"
     required: false
@@ -1053,6 +1107,10 @@ env_vars:
     fill_via: "local-values env（配備用ツリーの .env.local）"
     required: false
     files: 2
+  - name: "CALENDAR_CLI"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
   - name: "CHECK_LEDGER_PATH"
     fill_via: "local-values env（配備用ツリーの .env.local）"
     required: false
@@ -1142,6 +1200,18 @@ env_vars:
     required: false
     files: 1
   - name: "OPT_GUARD_TTL"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "OUTING_IMPORTANT_KEYWORDS"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "OUTING_ROUTINE_TITLES"
+    fill_via: "local-values env（配備用ツリーの .env.local）"
+    required: false
+    files: 1
+  - name: "OUTING_TIMEZONE"
     fill_via: "local-values env（配備用ツリーの .env.local）"
     required: false
     files: 1
